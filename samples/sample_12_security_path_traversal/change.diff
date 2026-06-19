@@ -1,0 +1,7 @@
+diff --git a/src/files/serve.py b/src/files/serve.py
+--- a/src/files/serve.py
++++ b/src/files/serve.py
+@@ -0,0 +1,3 @@
++def read_file(base, name):
++    """Read a file from the base directory."""
++    return open(base + "/" + name).read()

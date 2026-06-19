@@ -1,0 +1,181 @@
+{
+  "run_id": "eval_sample_10_security_pickle",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_10_security_pickle/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/cache/loader.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 5,
+          "added_lines": [
+            "import pickle",
+            "",
+            "def load_state(blob):",
+            "    \"\"\"Deserialize cached state from bytes.\"\"\"",
+            "    return pickle.loads(blob)"
+          ],
+          "content": "+import pickle\n+\n+def load_state(blob):\n+    \"\"\"Deserialize cached state from bytes.\"\"\"\n+    return pickle.loads(blob)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "finding-1",
+      "title": "Unsafe Deserialization via Pickle",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "src/cache/loader.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The code introduces a function `load_state` that directly deserializes untrusted input using `pickle.loads(blob)` without any validation or restriction.",
+      "impact": "An attacker can craft malicious pickle data to execute arbitrary code during deserialization, leading to remote code execution (RCE).",
+      "recommendation": "Avoid using pickle for deserializing untrusted data. Consider using a safer serialization format like JSON, or implement strict validation and use `pickle.Unpickler` with a restricted class list if pickle is unavoidable.",
+      "suggested_patch": "Replace pickle with a safe alternative, e.g., JSON or a custom serialization method. If pickle must be used, implement a custom `Unpickler` that overrides `find_class` to restrict allowed classes.",
+      "tests_to_add": [
+        "Add unit tests that verify deserialization fails or is safe when given malicious pickle payloads.",
+        "Test with known safe data structures to ensure functionality."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit rule B301 (pickle) would flag this.",
+        "Semgrep rule python.pickling.unsafe-pickle would detect it."
+      ],
+      "retrieved_context_ids": [
+        "src/cache/loader.py:1-5"
+      ],
+      "human_required": true,
+      "dedupe_key": "pickle-unsafe-deserialization-src-cache-loader-py"
+    },
+    {
+      "id": "1",
+      "title": "Use of pickle for deserialization",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/cache/loader.py",
+      "start_line": 4,
+      "end_line": 5,
+      "evidence": "The function load_state uses pickle.loads to deserialize data.",
+      "impact": "Using pickle for deserialization can lead to arbitrary code execution if the input is not trusted.",
+      "recommendation": "Consider using safer alternatives for deserialization, such as json or a custom serialization format that does not allow code execution.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test with valid serialized data",
+        "Test with malicious serialized data"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/cache/loader.py:4:security:pickle_deserialization"
+    },
+    {
+      "id": "1",
+      "title": "Missing tests for load_state function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/cache/loader.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The load_state function is newly added and lacks unit tests.",
+      "impact": "Without tests, the functionality of load_state cannot be verified, leading to potential runtime errors or security vulnerabilities.",
+      "recommendation": "Add unit tests to verify the behavior of the load_state function, including normal cases and edge cases.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test loading valid serialized data",
+        "Test loading invalid serialized data (e.g., corrupted data)",
+        "Test loading empty data",
+        "Test loading data of unexpected types"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "load_state_tests"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

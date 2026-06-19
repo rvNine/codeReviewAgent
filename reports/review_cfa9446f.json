@@ -1,0 +1,185 @@
+{
+  "run_id": "review_cfa9446f",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_2_security/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/auth.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 10,
+          "end_line": 16,
+          "added_lines": [
+            "import subprocess",
+            "API_KEY = \"\u00abREDACTED\u00bb\"",
+            "def run_check(cmd):",
+            "    return subprocess.run(cmd, shell=True, capture_output=True)"
+          ],
+          "content": "+import subprocess\n+API_KEY = \"\u00abREDACTED\u00bb\"\n+def run_check(cmd):\n+    return subprocess.run(cmd, shell=True, capture_output=True)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": true,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "ruff not installed",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "bandit not installed",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "SEC-001",
+      "title": "Unsafe subprocess use",
+      "category": "security",
+      "severity": "high",
+      "confidence": 1.0,
+      "file_path": "src/auth.py",
+      "start_line": 10,
+      "end_line": 16,
+      "evidence": "The `subprocess.run` function is used with `shell=True`, which can lead to shell injection attacks if the input is not properly sanitized.",
+      "impact": "An attacker could inject malicious shell commands, potentially leading to code execution or data breaches.",
+      "recommendation": "Use the `subprocess.run` function with a list of arguments instead of a string, and avoid using `shell=True` whenever possible.",
+      "suggested_patch": "Replace `subprocess.run(cmd, shell=True, capture_output=True)` with `subprocess.run([cmd], capture_output=True)`",
+      "tests_to_add": [
+        "Test that the `run_check` function properly sanitizes its input to prevent shell injection attacks."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "static analysis"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "SEC-001"
+    },
+    {
+      "id": "1",
+      "title": "Use of subprocess with shell=True",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 10,
+      "end_line": 16,
+      "evidence": "Using subprocess.run with shell=True can lead to shell injection vulnerabilities if the cmd argument is not properly sanitized.",
+      "impact": "An attacker could potentially execute arbitrary commands on the server, leading to a full system compromise.",
+      "recommendation": "Avoid using shell=True in subprocess.run. Instead, pass the command as a list of arguments to prevent shell injection.",
+      "suggested_patch": "def run_check(cmd):\n    return subprocess.run(cmd, capture_output=True)",
+      "tests_to_add": [
+        "Test for command injection vulnerability in run_check function."
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/auth.py:10:security:subprocess_shell_injection"
+    },
+    {
+      "id": "1",
+      "title": "Missing unit tests for run_check function",
+      "category": "test",
+      "severity": "medium",
+      "confidence": 0.8,
+      "file_path": "src/auth.py",
+      "start_line": 10,
+      "end_line": 16,
+      "evidence": "The run_check function is newly added and has no associated tests.",
+      "impact": "Without tests, the functionality of run_check cannot be verified, leading to potential runtime errors.",
+      "recommendation": "Add unit tests for the run_check function to ensure it behaves as expected with various command inputs.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test run_check with a valid command",
+        "Test run_check with an invalid command",
+        "Test run_check with an empty command",
+        "Test run_check with a command that produces output",
+        "Test run_check with a command that fails"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "run_check_tests"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [
+    {
+      "where": "index",
+      "message": "(400)\nReason: Bad Request\nHTTP response headers: HTTPHeaderDict({'Date': 'Wed, 17 Jun 2026 18:46:01 GMT', 'Content-Type': 'application/json', 'Content-Length': '103', 'Connection': 'keep-alive', 'x-pinecone-request-latency-ms': '56', 'x-envoy-upstream-service-time': '58', 'x-pinecone-response-duration-ms': '287', 'server': 'envoy'})\nHTTP response body: {\"code\":3,\"message\":\"Vector dimension 1536 does not match the dimension of the index 512\",\"details\":[]}\n"
+    },
+    {
+      "where": "retrieve",
+      "message": "(400)\nReason: Bad Request\nHTTP response headers: HTTPHeaderDict({'Date': 'Wed, 17 Jun 2026 18:46:03 GMT', 'Content-Type': 'application/json', 'Content-Length': '103', 'Connection': 'keep-alive', 'x-pinecone-request-latency-ms': '275', 'x-envoy-upstream-service-time': '47', 'x-pinecone-response-duration-ms': '277', 'server': 'envoy'})\nHTTP response body: {\"code\":3,\"message\":\"Vector dimension 1536 does not match the dimension of the index 512\",\"details\":[]}\n"
+    }
+  ],
+  "report_paths": {}
+}

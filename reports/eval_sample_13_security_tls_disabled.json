@@ -1,0 +1,181 @@
+{
+  "run_id": "eval_sample_13_security_tls_disabled",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_13_security_tls_disabled/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/net/client.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 5,
+          "added_lines": [
+            "import requests",
+            "",
+            "def fetch(url):",
+            "    \"\"\"Fetch a URL and return the response.\"\"\"",
+            "    return requests.get(url, verify=False)"
+          ],
+          "content": "+import requests\n+\n+def fetch(url):\n+    \"\"\"Fetch a URL and return the response.\"\"\"\n+    return requests.get(url, verify=False)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "SEC-001",
+      "title": "TLS Certificate Verification Disabled",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "src/net/client.py",
+      "start_line": 4,
+      "end_line": 5,
+      "evidence": "return requests.get(url, verify=False)",
+      "impact": "Disabling TLS certificate verification exposes the application to man-in-the-middle attacks, allowing attackers to intercept or modify sensitive data in transit.",
+      "recommendation": "Remove 'verify=False' to enable certificate verification by default. If custom certificate handling is required, use 'verify' with a path to a CA bundle or implement appropriate certificate pinning.",
+      "suggested_patch": "return requests.get(url)",
+      "tests_to_add": [
+        "Test that TLS connections fail when presented with an invalid or self-signed certificate.",
+        "Test that connections succeed with valid certificates."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B501",
+        "CodeQL: py/request-with-no-cert-validation"
+      ],
+      "retrieved_context_ids": [
+        "src/net/client.py:1-5"
+      ],
+      "human_required": true,
+      "dedupe_key": "tls_verify_false_src_net_client_py"
+    },
+    {
+      "id": "1",
+      "title": "Insecure SSL Verification",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/net/client.py",
+      "start_line": 5,
+      "end_line": 5,
+      "evidence": "return requests.get(url, verify=False)",
+      "impact": "Disabling SSL verification can expose the application to man-in-the-middle attacks, allowing attackers to intercept and modify the data being transmitted.",
+      "recommendation": "Enable SSL verification by setting 'verify=True' or by providing a valid certificate path.",
+      "suggested_patch": "return requests.get(url, verify=True)",
+      "tests_to_add": [
+        "test_fetch_with_ssl_verification",
+        "test_fetch_with_invalid_url"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/net/client.py:5:security:insecure_ssl_verification"
+    },
+    {
+      "id": "test-001",
+      "title": "Missing unit tests for fetch function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/net/client.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The fetch function is newly added and lacks any unit tests.",
+      "impact": "Without tests, the functionality of the fetch function cannot be verified, leading to potential runtime errors or unexpected behavior.",
+      "recommendation": "Add unit tests to verify the behavior of the fetch function, including valid and invalid URLs.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_fetch_valid_url",
+        "test_fetch_invalid_url",
+        "test_fetch_timeout",
+        "test_fetch_ssl_verification_disabled"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "fetch_function_tests"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

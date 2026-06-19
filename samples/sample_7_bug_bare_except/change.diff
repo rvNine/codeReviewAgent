@@ -1,0 +1,10 @@
+diff --git a/src/jobs/runner.py b/src/jobs/runner.py
+--- a/src/jobs/runner.py
++++ b/src/jobs/runner.py
+@@ -0,0 +1,6 @@
++def run_job(job):
++    """Execute a job, returning its result."""
++    try:
++        return job.execute()
++    except:
++        pass

@@ -1,0 +1,177 @@
+{
+  "run_id": "eval_sample_16_tests_bugfix_no_regression",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_16_tests_bugfix_no_regression/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/utils/strings.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 5,
+          "end_line": 7,
+          "added_lines": [
+            "def truncate(s, n):",
+            "    \"\"\"Truncate s to n chars, adding an ellipsis only if shortened.\"\"\"",
+            "    return s[:n] + \"...\" if len(s) > n else s"
+          ],
+          "content": "-def truncate(s, n):\n-    \"\"\"Truncate s to n chars.\"\"\"\n-    return s[:n] + \"...\"\n+def truncate(s, n):\n+    \"\"\"Truncate s to n chars, adding an ellipsis only if shortened.\"\"\"\n+    return s[:n] + \"...\" if len(s) > n else s"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "1",
+      "title": "Potential IndexError in truncate function",
+      "category": "bug",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/utils/strings.py",
+      "start_line": 5,
+      "end_line": 7,
+      "evidence": "The function does not handle cases where 's' is None.",
+      "impact": "If None is passed to the function, it will raise an IndexError when trying to access s[:n].",
+      "recommendation": "Add a check at the beginning of the function to return an empty string or raise a ValueError if 's' is None.",
+      "suggested_patch": "def truncate(s, n):\n    if s is None:\n        return ''\n    return s[:n] + '...' if len(s) > n else s",
+      "tests_to_add": [
+        "test_truncate_with_none",
+        "test_truncate_with_empty_string"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/utils/strings.py:5:bug:potential_indexerror"
+    },
+    {
+      "id": "test-001",
+      "title": "Missing unit tests for truncate function",
+      "category": "test",
+      "severity": "medium",
+      "confidence": 0.85,
+      "file_path": "src/utils/strings.py",
+      "start_line": 5,
+      "end_line": 7,
+      "evidence": "The truncate function was modified to include an ellipsis only if the string is shortened, but no unit tests are present to verify this behavior.",
+      "impact": "Without tests, there is a risk of regression or incorrect behavior in the truncate function.",
+      "recommendation": "Add unit tests to verify the behavior of the truncate function, especially for edge cases such as strings shorter than, equal to, and longer than the specified length.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_truncate_short_string",
+        "test_truncate_exact_length_string",
+        "test_truncate_long_string_with_ellipsis",
+        "test_truncate_empty_string"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "truncate_tests"
+    },
+    {
+      "id": "SEC-STRINGS-1",
+      "title": "Potential Information Disclosure via Truncation",
+      "category": "security",
+      "severity": "low",
+      "confidence": 0.6,
+      "file_path": "src/utils/strings.py",
+      "start_line": 5,
+      "end_line": 7,
+      "evidence": "The truncate function may be used to shorten sensitive strings (e.g., secrets, tokens, PII) before logging or display. While the change ensures an ellipsis is only added when the string is actually shortened, the function itself does not prevent misuse. If sensitive data is passed to this function and the result is logged or exposed, it could lead to partial information disclosure.",
+      "impact": "If sensitive data (e.g., API keys, passwords, personal identifiers) is truncated and then logged or displayed, an attacker could gain partial information, aiding further attacks.",
+      "recommendation": "1. Ensure this function is never called with sensitive data. 2. If truncation of sensitive data is necessary, consider using a redaction function that replaces the entire value with a fixed placeholder (e.g., '[REDACTED]') instead of showing a prefix. 3. Add a docstring warning against using this function for secrets.",
+      "suggested_patch": "Add a warning in the docstring:\n```python\ndef truncate(s, n):\n    \"\"\"Truncate s to n chars, adding an ellipsis only if shortened.\n    WARNING: Do not use for sensitive data (e.g., passwords, tokens).\n    \"\"\"\n    return s[:n] + \"...\" if len(s) > n else s\n```",
+      "tests_to_add": [
+        "Test that truncate does not expose sensitive data when used in logging contexts (if applicable)."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Manual review"
+      ],
+      "retrieved_context_ids": [
+        "src/utils/strings.py:1-6"
+      ],
+      "human_required": true,
+      "dedupe_key": "truncate-sensitive-data"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

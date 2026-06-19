@@ -1,0 +1,8 @@
+diff --git a/src/cache/store.py b/src/cache/store.py
+--- a/src/cache/store.py
++++ b/src/cache/store.py
+@@ -0,0 +1,4 @@
++def add_item(item, bucket=[]):
++    """Append item to bucket and return it."""
++    bucket.append(item)
++    return bucket

@@ -1,0 +1,9 @@
+diff --git a/src/io/reader.py b/src/io/reader.py
+--- a/src/io/reader.py
++++ b/src/io/reader.py
+@@ -0,0 +1,5 @@
++def read_config(path):
++    """Read and return file contents."""
++    f = open(path)
++    data = f.read()
++    return data

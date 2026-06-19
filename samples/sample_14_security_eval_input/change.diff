@@ -1,0 +1,7 @@
+diff --git a/src/calc/engine.py b/src/calc/engine.py
+--- a/src/calc/engine.py
++++ b/src/calc/engine.py
+@@ -0,0 +1,3 @@
++def evaluate(expr):
++    """Evaluate a user-supplied arithmetic expression."""
++    return eval(expr)

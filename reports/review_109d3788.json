@@ -1,0 +1,100 @@
+{
+  "run_id": "review_109d3788",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "/tmp/cli.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "x.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 2,
+          "added_lines": [
+            "x = 1"
+          ],
+          "content": "+x = 1"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": true,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "ruff not installed",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "bandit not installed",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

@@ -1,0 +1,181 @@
+{
+  "run_id": "review_19ef88fa",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "/home/ravi/Projects/AgenticAI/codeRevAg/samples/sample_4_bug_mutable_default/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/cache/store.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 4,
+          "added_lines": [
+            "def add_item(item, bucket=[]):",
+            "    \"\"\"Append item to bucket and return it.\"\"\"",
+            "    bucket.append(item)",
+            "    return bucket"
+          ],
+          "content": "+def add_item(item, bucket=[]):\n+    \"\"\"Append item to bucket and return it.\"\"\"\n+    bucket.append(item)\n+    return bucket"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "1",
+      "title": "Mutable Default Argument",
+      "category": "bug",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/cache/store.py",
+      "start_line": 1,
+      "end_line": 4,
+      "evidence": "The function 'add_item' uses a mutable default argument 'bucket=[]'.",
+      "impact": "Using a mutable default argument can lead to unexpected behavior, as the same list is shared across all calls to the function, potentially causing data corruption or unintended side effects.",
+      "recommendation": "Change the default value of 'bucket' to 'None' and initialize it inside the function if it is None.",
+      "suggested_patch": "def add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket",
+      "tests_to_add": [
+        "Test add_item with no bucket provided",
+        "Test add_item with an empty bucket",
+        "Test add_item with a pre-filled bucket"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/cache/store.py:1:bug:mutable_default_argument"
+    },
+    {
+      "id": "1",
+      "title": "Missing Unit Tests for add_item Function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/cache/store.py",
+      "start_line": 1,
+      "end_line": 4,
+      "evidence": "The add_item function has been added but lacks any unit tests to verify its functionality.",
+      "impact": "Without tests, there is a risk of introducing bugs or regressions in the future.",
+      "recommendation": "Add unit tests to cover various scenarios for the add_item function, including normal cases, edge cases, and error cases.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test adding a single item to the bucket",
+        "Test adding multiple items to the bucket",
+        "Test adding an item with a different type",
+        "Test the behavior when no bucket is provided (should use default)",
+        "Test the behavior when the bucket is modified after adding items"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "add_item_tests"
+    },
+    {
+      "id": "security_nebius_1",
+      "title": "Mutable Default Argument in Function Definition",
+      "category": "security",
+      "severity": "medium",
+      "confidence": 0.95,
+      "file_path": "src/cache/store.py",
+      "start_line": 1,
+      "end_line": 4,
+      "evidence": "def add_item(item, bucket=[]):",
+      "impact": "Using a mutable default argument (list) can lead to unintended side effects across multiple function calls, potentially causing data leakage or corruption in a shared context.",
+      "recommendation": "Replace the mutable default argument with None and initialize inside the function: def add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket",
+      "suggested_patch": "def add_item(item, bucket=None):\n    \"\"\"Append item to bucket and return it.\"\"\"\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket",
+      "tests_to_add": [
+        "Test that multiple calls without providing bucket argument return independent lists.",
+        "Test that providing a custom bucket list works as expected."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B006 - Mutable default argument detected"
+      ],
+      "retrieved_context_ids": [
+        "src/cache/store.py:1-4"
+      ],
+      "human_required": true,
+      "dedupe_key": "mutable_default_bucket_list"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

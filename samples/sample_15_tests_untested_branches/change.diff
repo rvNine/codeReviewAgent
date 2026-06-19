@@ -1,0 +1,13 @@
+diff --git a/src/billing/tax.py b/src/billing/tax.py
+--- a/src/billing/tax.py
++++ b/src/billing/tax.py
+@@ -0,0 +1,9 @@
++def tax_rate(country, amount):
++    """Return the tax for an amount based on country."""
++    if country == "US":
++        return round(amount * 0.07, 2)
++    elif country == "UK":
++        return round(amount * 0.20, 2)
++    elif country == "DE":
++        return round(amount * 0.19, 2)
++    return 0.0

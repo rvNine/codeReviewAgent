@@ -1,0 +1,9 @@
+diff --git a/src/db/users.py b/src/db/users.py
+--- a/src/db/users.py
++++ b/src/db/users.py
+@@ -0,0 +1,5 @@
++def get_user(conn, username):
++    """Look up a user by name."""
++    cur = conn.cursor()
++    cur.execute("SELECT * FROM users WHERE name = '%s'" % username)
++    return cur.fetchone()

@@ -1,0 +1,183 @@
+{
+  "run_id": "eval_sample_14_security_eval_input",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_14_security_eval_input/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/calc/engine.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 3,
+          "added_lines": [
+            "def evaluate(expr):",
+            "    \"\"\"Evaluate a user-supplied arithmetic expression.\"\"\"",
+            "    return eval(expr)"
+          ],
+          "content": "+def evaluate(expr):\n+    \"\"\"Evaluate a user-supplied arithmetic expression.\"\"\"\n+    return eval(expr)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "SECURITY-001",
+      "title": "Unsafe use of eval() on user-supplied input",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.95,
+      "file_path": "src/calc/engine.py",
+      "start_line": 1,
+      "end_line": 3,
+      "evidence": "def evaluate(expr):\n    \"\"\"Evaluate a user-supplied arithmetic expression.\"\"\"\n    return eval(expr)",
+      "impact": "Arbitrary code execution. An attacker can supply Python code as the expression, which will be executed with the same privileges as the application.",
+      "recommendation": "Use a safe expression evaluator (e.g., ast.literal_eval for literals, or a dedicated arithmetic parser library). If arithmetic expressions are needed, implement a parser or use a restricted evaluator.",
+      "suggested_patch": "import ast\nimport operator\n\ndef evaluate(expr):\n    \"\"\"Evaluate a user-supplied arithmetic expression safely.\"\"\"\n    # Define allowed operators\n    allowed_operators = {\n        ast.Add: operator.add,\n        ast.Sub: operator.sub,\n        ast.Mult: operator.mul,\n        ast.Div: operator.truediv,\n        ast.Pow: operator.pow,\n        ast.USub: operator.neg,\n    }\n    \n    def _eval(node):\n        if isinstance(node, ast.Num):\n            return node.n\n        elif isinstance(node, ast.BinOp):\n            left = _eval(node.left)\n            right = _eval(node.right)\n            op_type = type(node.op)\n            if op_type not in allowed_operators:\n                raise ValueError(f\"Operator {op_type.__name__} not allowed\")\n            return allowed_operators[op_type](left, right)\n        elif isinstance(node, ast.UnaryOp):\n            operand = _eval(node.operand)\n            op_type = type(node.op)\n            if op_type not in allowed_operators:\n                raise ValueError(f\"Operator {op_type.__name__} not allowed\")\n            return allowed_operators[op_type](operand)\n        else:\n            raise ValueError(f\"Unsupported AST node: {type(node).__name__}\")\n    \n    try:\n        tree = ast.parse(expr, mode='eval')\n        return _eval(tree.body)\n    except (SyntaxError, ValueError, TypeError) as e:\n        raise ValueError(f\"Invalid expression: {e}\")",
+      "tests_to_add": [
+        "Test with malicious input: evaluate(\"__import__('os').system('rm -rf /')\") should raise ValueError.",
+        "Test with safe arithmetic: evaluate(\"2 + 3 * 4\") should return 14.",
+        "Test with invalid characters: evaluate(\"import os\") should raise ValueError."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B307",
+        "Semgrep: python.security.audit.unsafe-use-eval.unsafe-use-eval"
+      ],
+      "retrieved_context_ids": [
+        "src/calc/engine.py:1-3"
+      ],
+      "human_required": true,
+      "dedupe_key": "eval_user_input_src_calc_engine_py"
+    },
+    {
+      "id": "test-001",
+      "title": "Missing tests for evaluate function",
+      "category": "test",
+      "severity": "critical",
+      "confidence": 0.95,
+      "file_path": "src/calc/engine.py",
+      "start_line": 1,
+      "end_line": 3,
+      "evidence": "The evaluate function uses eval() to execute user-supplied expressions, which can lead to security vulnerabilities if not properly tested.",
+      "impact": "Without tests, there is a risk of executing malicious code through user input, leading to potential security breaches.",
+      "recommendation": "Add unit tests to cover various cases for the evaluate function, including valid arithmetic expressions, invalid expressions, and edge cases.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test valid arithmetic expressions (e.g., '1 + 1', '2 * 3')",
+        "Test invalid expressions (e.g., '1 / 0', 'a + b')",
+        "Test edge cases (e.g., empty string, very large numbers)",
+        "Test security cases (e.g., malicious input like '__import__('os').system('ls')')"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [
+        "src/calc/engine.py:1-3"
+      ],
+      "human_required": true,
+      "dedupe_key": "evaluate_function_tests"
+    },
+    {
+      "id": "1",
+      "title": "Use of eval() for user-supplied input",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.9,
+      "file_path": "src/calc/engine.py",
+      "start_line": 1,
+      "end_line": 3,
+      "evidence": "The function 'evaluate' uses eval(expr) to evaluate user-supplied expressions.",
+      "impact": "Using eval() can lead to code injection vulnerabilities, allowing an attacker to execute arbitrary code.",
+      "recommendation": "Replace eval() with a safer alternative for evaluating arithmetic expressions, such as using a library designed for safe expression evaluation.",
+      "suggested_patch": "import ast\n\ndef evaluate(expr):\n    \"\"\"Evaluate a user-supplied arithmetic expression safely.\"\"\"\n    return eval(compile(ast.parse(expr, mode='eval'), '', 'eval'))",
+      "tests_to_add": [
+        "test_evaluate_valid_expression",
+        "test_evaluate_invalid_expression",
+        "test_evaluate_malicious_input"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/calc/engine.py:1:security:eval_usage"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

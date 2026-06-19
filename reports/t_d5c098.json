@@ -1,0 +1,150 @@
+{
+  "run_id": "t_d5c098",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_1_bug/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/utils/pagination.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 20,
+          "added_lines": [
+            "def paginate(items, page, page_size):",
+            "    \"\"\"Return a slice of items for the given page (1-indexed).\"\"\"",
+            "    if page_size <= 0:",
+            "        raise ValueError(\"page_size must be positive\")",
+            "    start = (page - 1) * page_size",
+            "    end = start + page_size",
+            "    return items[start:end]",
+            "",
+            "def get_last_item(items):",
+            "    \"\"\"Return the last item, or None if list is empty.\"\"\"",
+            "    return items[len(items)]",
+            "",
+            "def first_or_default(items, default=None):",
+            "    \"\"\"Return first item from list or default.\"\"\"",
+            "    if items is not None and len(items) > 0:",
+            "        return items[0]",
+            "    return default"
+          ],
+          "content": "+def paginate(items, page, page_size):\n+    \"\"\"Return a slice of items for the given page (1-indexed).\"\"\"\n+    if page_size <= 0:\n+        raise ValueError(\"page_size must be positive\")\n+    start = (page - 1) * page_size\n+    end = start + page_size\n+    return items[start:end]\n+\n+def get_last_item(items):\n+    \"\"\"Return the last item, or None if list is empty.\"\"\"\n+    return items[len(items)]\n+\n+def first_or_default(items, default=None):\n+    \"\"\"Return first item from list or default.\"\"\"\n+    if items is not None and len(items) > 0:\n+        return items[0]\n+    return default"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": true,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "success",
+      "command": [
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "src/utils/pagination.py"
+      ],
+      "exit_code": 1,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [
+        {
+          "id": "ruff_0",
+          "title": "No such file or directory (os error 2)",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/codeRevAg/src/utils/pagination.py",
+          "start_line": 1,
+          "end_line": 1,
+          "evidence": "No such file or directory (os error 2)",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E902.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/codeRevAg/src/utils/pagination.py:1:maintainability:E902"
+        }
+      ],
+      "error_message": null,
+      "duration_seconds": 0.015432119369506836
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "success",
+      "command": [
+        "bandit",
+        "-f",
+        "json",
+        "src/utils/pagination.py"
+      ],
+      "exit_code": 0,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": null,
+      "duration_seconds": 0.5400917530059814
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

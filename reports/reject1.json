@@ -1,0 +1,66 @@
+{
+  "run_id": "reject1",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "/tmp/c.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "app.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 3,
+          "added_lines": [
+            "x = eval(os.environ['X'])"
+          ],
+          "content": " import os\n+x = eval(os.environ['X'])\n print(\"hi\")"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": true,
+    "retrieved": 0
+  },
+  "tool_results": {},
+  "findings": [],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "reject",
+      "note": "no"
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

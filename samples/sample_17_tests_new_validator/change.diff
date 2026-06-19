@@ -1,0 +1,12 @@
+diff --git a/src/forms/validate.py b/src/forms/validate.py
+--- a/src/forms/validate.py
++++ b/src/forms/validate.py
+@@ -0,0 +1,8 @@
++def validate_email(email):
++    """Validate and normalize an email address."""
++    if "@" not in email:
++        raise ValueError("invalid email")
++    local, _, domain = email.partition("@")
++    if not local or "." not in domain:
++        raise ValueError("invalid email")
++    return email.lower()

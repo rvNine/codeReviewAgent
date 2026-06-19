@@ -1,0 +1,207 @@
+{
+  "run_id": "eval_sample_17_tests_new_validator",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_17_tests_new_validator/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/forms/validate.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 8,
+          "added_lines": [
+            "def validate_email(email):",
+            "    \"\"\"Validate and normalize an email address.\"\"\"",
+            "    if \"@\" not in email:",
+            "        raise ValueError(\"invalid email\")",
+            "    local, _, domain = email.partition(\"@\")",
+            "    if not local or \".\" not in domain:",
+            "        raise ValueError(\"invalid email\")",
+            "    return email.lower()"
+          ],
+          "content": "+def validate_email(email):\n+    \"\"\"Validate and normalize an email address.\"\"\"\n+    if \"@\" not in email:\n+        raise ValueError(\"invalid email\")\n+    local, _, domain = email.partition(\"@\")\n+    if not local or \".\" not in domain:\n+        raise ValueError(\"invalid email\")\n+    return email.lower()"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "1",
+      "title": "Email Validation Logic",
+      "category": "bug",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/forms/validate.py",
+      "start_line": 4,
+      "end_line": 4,
+      "evidence": "if \"@\" not in email: raise ValueError(\"invalid email\")",
+      "impact": "This check does not handle None or empty string inputs, which could lead to a TypeError when checking for '@'.",
+      "recommendation": "Add a check for None or empty string at the beginning of the function to handle these cases gracefully.",
+      "suggested_patch": "if email is None or email == '': raise ValueError(\"invalid email\")",
+      "tests_to_add": [
+        "test_validate_email_none_input",
+        "test_validate_email_empty_string"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/forms/validate.py:4:bug:email_validation_logic"
+    },
+    {
+      "id": "1",
+      "title": "Missing Unit Tests for validate_email Function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/forms/validate.py",
+      "start_line": 1,
+      "end_line": 8,
+      "evidence": "The validate_email function is newly added and lacks unit tests.",
+      "impact": "Without unit tests, the functionality of validate_email cannot be verified, leading to potential bugs in email validation.",
+      "recommendation": "Add unit tests to cover various cases for the validate_email function, including valid and invalid email formats.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_validate_email_valid",
+        "test_validate_email_missing_at_symbol",
+        "test_validate_email_empty_local_part",
+        "test_validate_email_missing_domain",
+        "test_validate_email_invalid_domain_format"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "validate_email_tests"
+    },
+    {
+      "id": "2",
+      "title": "Domain Validation Logic",
+      "category": "bug",
+      "severity": "high",
+      "confidence": 0.85,
+      "file_path": "src/forms/validate.py",
+      "start_line": 6,
+      "end_line": 6,
+      "evidence": "if not local or \".\" not in domain: raise ValueError(\"invalid email\")",
+      "impact": "This check assumes that the domain part will always be present if the local part is valid, which may not be the case for malformed emails.",
+      "recommendation": "Consider validating the domain more thoroughly, including checking for valid domain formats.",
+      "suggested_patch": "if not local or not domain or \".\" not in domain: raise ValueError(\"invalid email\")",
+      "tests_to_add": [
+        "test_validate_email_invalid_domain"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/forms/validate.py:6:bug:domain_validation_logic"
+    },
+    {
+      "id": "SEC-EMAIL-VALIDATION-01",
+      "title": "Weak Email Validation Allows Invalid Addresses",
+      "category": "security",
+      "severity": "low",
+      "confidence": 0.9,
+      "file_path": "src/forms/validate.py",
+      "start_line": 1,
+      "end_line": 8,
+      "evidence": "The validation only checks for '@' presence, non-empty local part, and '.' in domain. This allows many invalid email patterns (e.g., 'a@b..c', 'a@.com', 'a@b.c' where 'b.c' is not a valid domain).",
+      "impact": "Invalid email addresses may be accepted, leading to delivery failures, potential injection if email is used in other contexts (e.g., SQL, shell), or bypass of domain-specific allow/deny lists.",
+      "recommendation": "Use a robust email validation library (e.g., `email-validator` package) or a well-tested regex that conforms to RFC 5322. At minimum, add validation for domain format (no leading/trailing dots, valid characters) and length constraints.",
+      "suggested_patch": "import re\n\ndef validate_email(email):\n    \"\"\"Validate and normalize an email address.\"\"\"\n    # Basic pattern check\n    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'\n    if not re.match(pattern, email):\n        raise ValueError(\"invalid email\")\n    # Additional checks (e.g., domain resolution) could be added\n    return email.lower()",
+      "tests_to_add": [
+        "Test with invalid emails: 'a@b', 'a@.com', 'a@b..c', '@example.com', 'a@', 'a@b.c' (single char TLD).",
+        "Test edge cases: very long local part, Unicode characters (if allowed)."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B101 (assert_used) not applicable, but custom validation logic is weak.",
+        "Semgrep: pattern for weak email validation could flag this."
+      ],
+      "retrieved_context_ids": [
+        "src/forms/validate.py:1-8"
+      ],
+      "human_required": true,
+      "dedupe_key": "email-validation-weak-src/forms/validate.py"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

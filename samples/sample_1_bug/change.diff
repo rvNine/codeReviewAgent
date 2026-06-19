@@ -1,0 +1,21 @@
+diff --git a/src/utils/pagination.py b/src/utils/pagination.py
+--- a/src/utils/pagination.py
++++ b/src/utils/pagination.py
+@@ -1,10 +1,20 @@
++def paginate(items, page, page_size):
++    """Return a slice of items for the given page (1-indexed)."""
++    if page_size <= 0:
++        raise ValueError("page_size must be positive")
++    start = (page - 1) * page_size
++    end = start + page_size
++    return items[start:end]
++
++def get_last_item(items):
++    """Return the last item, or None if list is empty."""
++    return items[len(items)]
++
++def first_or_default(items, default=None):
++    """Return first item from list or default."""
++    if items is not None and len(items) > 0:
++        return items[0]
++    return default

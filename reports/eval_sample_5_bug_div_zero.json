@@ -1,0 +1,185 @@
+{
+  "run_id": "eval_sample_5_bug_div_zero",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_5_bug_div_zero/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/stats/metrics.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 7,
+          "added_lines": [
+            "def average(values):",
+            "    \"\"\"Return the mean of values.\"\"\"",
+            "    return sum(values) / len(values)",
+            "",
+            "def percentage(part, whole):",
+            "    \"\"\"Return part as a percentage of whole.\"\"\"",
+            "    return part / whole * 100"
+          ],
+          "content": "+def average(values):\n+    \"\"\"Return the mean of values.\"\"\"\n+    return sum(values) / len(values)\n+\n+def percentage(part, whole):\n+    \"\"\"Return part as a percentage of whole.\"\"\"\n+    return part / whole * 100"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "1",
+      "title": "Division by Zero in percentage function",
+      "category": "bug",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/stats/metrics.py",
+      "start_line": 8,
+      "end_line": 8,
+      "evidence": "The function percentage(part, whole) does not handle the case where 'whole' is zero.",
+      "impact": "If 'whole' is zero, this will raise a ZeroDivisionError, causing the program to crash.",
+      "recommendation": "Add a check to ensure 'whole' is not zero before performing the division.",
+      "suggested_patch": "def percentage(part, whole):\n    if whole == 0:\n        return 0  # or raise an exception\n    return part / whole * 100",
+      "tests_to_add": [
+        "test_percentage_zero_whole",
+        "test_percentage_non_zero_whole"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/stats/metrics.py:8:bug:division_by_zero"
+    },
+    {
+      "id": "1",
+      "title": "Missing Unit Tests for New Functions",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/stats/metrics.py",
+      "start_line": 1,
+      "end_line": 7,
+      "evidence": "New functions 'average' and 'percentage' added without corresponding unit tests.",
+      "impact": "Without tests, there is a risk of undetected bugs in the new functionality.",
+      "recommendation": "Add unit tests for the 'average' and 'percentage' functions to ensure they work as expected.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test average with a list of positive numbers",
+        "Test average with a list containing zero",
+        "Test average with a list of negative numbers",
+        "Test average with an empty list (should handle division by zero)",
+        "Test percentage with valid part and whole values",
+        "Test percentage with whole as zero (should handle division by zero)",
+        "Test percentage with negative values"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "metrics_tests"
+    },
+    {
+      "id": "security_nebius_1",
+      "title": "Potential Division by Zero in Statistical Functions",
+      "category": "security",
+      "severity": "medium",
+      "confidence": 0.9,
+      "file_path": "src/stats/metrics.py",
+      "start_line": 1,
+      "end_line": 7,
+      "evidence": "The functions `average(values)` and `percentage(part, whole)` perform division operations without validating that the divisor is non-zero. In `average(values)`, `len(values)` could be zero if the input list is empty, causing `ZeroDivisionError`. In `percentage(part, whole)`, `whole` could be zero, also causing `ZeroDivisionError`.",
+      "impact": "A `ZeroDivisionError` could crash the application or lead to unexpected behavior, potentially causing denial-of-service or incorrect calculations in dependent systems.",
+      "recommendation": "Add input validation to check for zero divisors before performing division. For `average(values)`, ensure `len(values) > 0`. For `percentage(part, whole)`, ensure `whole != 0`. Consider returning a default value (e.g., 0 or NaN) or raising a more descriptive exception.",
+      "suggested_patch": "def average(values):\n    \"\"\"Return the mean of values.\"\"\"\n    if len(values) == 0:\n        raise ValueError(\"Cannot compute average of empty list\")\n    return sum(values) / len(values)\n\ndef percentage(part, whole):\n    \"\"\"Return part as a percentage of whole.\"\"\"\n    if whole == 0:\n        raise ValueError(\"Cannot compute percentage with zero whole\")\n    return part / whole * 100",
+      "tests_to_add": [
+        "Test `average` with an empty list to ensure it raises an appropriate error.",
+        "Test `percentage` with `whole=0` to ensure it raises an appropriate error."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Static analysis tools (e.g., Bandit, SonarQube) can detect potential division by zero."
+      ],
+      "retrieved_context_ids": [
+        "src/stats/metrics.py:1-7"
+      ],
+      "human_required": true,
+      "dedupe_key": "division_by_zero_metrics_py"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

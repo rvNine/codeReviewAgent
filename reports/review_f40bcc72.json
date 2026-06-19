@@ -1,0 +1,229 @@
+{
+  "run_id": "review_f40bcc72",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_2_security/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/auth.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 10,
+          "end_line": 16,
+          "added_lines": [
+            "import subprocess",
+            "API_KEY = \"\u00abREDACTED\u00bb\"",
+            "def run_check(cmd):",
+            "    return subprocess.run(cmd, shell=True, capture_output=True)"
+          ],
+          "content": "+import subprocess\n+API_KEY = \"\u00abREDACTED\u00bb\"\n+def run_check(cmd):\n+    return subprocess.run(cmd, shell=True, capture_output=True)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 3
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "ruff not installed",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "bandit not installed",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "SEC-002",
+      "title": "Unsafe Subprocess with Shell=True",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "src/auth.py",
+      "start_line": 14,
+      "end_line": 16,
+      "evidence": "def run_check(cmd):\n    return subprocess.run(cmd, shell=True, capture_output=True)",
+      "impact": "Using `shell=True` with user-controlled or unsanitized input can lead to command injection vulnerabilities, allowing an attacker to execute arbitrary commands.",
+      "recommendation": "Avoid `shell=True`. If shell features are not needed, pass the command as a list of arguments. If shell features are required, validate and sanitize the input rigorously.",
+      "suggested_patch": "If shell features are unnecessary:\n```python\ndef run_check(cmd):\n    # Assuming cmd is a string that can be split safely\n    return subprocess.run(cmd.split(), capture_output=True)\n```\nIf shell features are needed, use `shlex.quote` or a allowlist of safe commands.",
+      "tests_to_add": [
+        "Test that the function rejects commands with shell metacharacters (e.g., `;`, `&`, `|`).",
+        "Test that the function executes only expected commands."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B602",
+        "Semgrep: python.lang.security.audit.subprocess-shell-true"
+      ],
+      "retrieved_context_ids": [
+        "src/auth.py:1-4"
+      ],
+      "human_required": true,
+      "dedupe_key": "subprocess_shell_true_auth_py"
+    },
+    {
+      "id": "SEC-001",
+      "title": "Hardcoded API Key",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 12,
+      "end_line": 12,
+      "evidence": "API_KEY = \"\u00abREDACTED\u00bb\"",
+      "impact": "Hardcoding secrets in source code exposes them to anyone with access to the repository, including potential attackers if the code is leaked or shared.",
+      "recommendation": "Store the API key in a secure configuration system (e.g., environment variables, secret manager, encrypted config file) and load it at runtime.",
+      "suggested_patch": "Remove the hardcoded API_KEY line and replace with retrieval from a secure source, e.g., `API_KEY = os.environ.get(\"API_KEY\")`.",
+      "tests_to_add": [
+        "Test that the API key is not present in source code.",
+        "Test that the application fails gracefully if the API key is not set in the environment."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B105",
+        "TruffleHog",
+        "GitGuardian"
+      ],
+      "retrieved_context_ids": [
+        "src/auth.py:1-4"
+      ],
+      "human_required": true,
+      "dedupe_key": "hardcoded_secret_auth_py"
+    },
+    {
+      "id": "1",
+      "title": "Subprocess Command Injection Risk",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 13,
+      "end_line": 13,
+      "evidence": "return subprocess.run(cmd, shell=True, capture_output=True)",
+      "impact": "Using shell=True can lead to command injection vulnerabilities if the cmd input is not properly sanitized.",
+      "recommendation": "Avoid using shell=True in subprocess.run. Instead, pass the command as a list of arguments.",
+      "suggested_patch": "return subprocess.run(cmd, capture_output=True)",
+      "tests_to_add": [
+        "test_run_check_injection_attempt"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/auth.py:13:security:subprocess_injection"
+    },
+    {
+      "id": "test-001",
+      "title": "Missing unit tests for run_check function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 10,
+      "end_line": 16,
+      "evidence": "The run_check function is newly added and lacks unit tests.",
+      "impact": "Without tests, the functionality of run_check cannot be verified, leading to potential undetected bugs.",
+      "recommendation": "Add unit tests to verify the behavior of the run_check function, including various command inputs and expected outputs.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_run_check_valid_command",
+        "test_run_check_invalid_command",
+        "test_run_check_empty_command"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "run_check_tests"
+    },
+    {
+      "id": "2",
+      "title": "Potential IndexError in get_last_item",
+      "category": "bug",
+      "severity": "medium",
+      "confidence": 0.85,
+      "file_path": "src/utils/pagination.py",
+      "start_line": 10,
+      "end_line": 10,
+      "evidence": "return items[len(items)]",
+      "impact": "Accessing items[len(items)] will raise an IndexError if items is empty.",
+      "recommendation": "Change the return statement to return items[-1] if items else None.",
+      "suggested_patch": "return items[-1] if items else None",
+      "tests_to_add": [
+        "test_get_last_item_empty_list"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/utils/pagination.py:10:bug:index_error"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

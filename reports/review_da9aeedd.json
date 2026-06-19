@@ -1,0 +1,316 @@
+{
+  "run_id": "review_da9aeedd",
+  "status": "completed",
+  "input": {
+    "input_type": "repo",
+    "repo_path": "/home/ravi/Projects/AgenticAI/tobetested",
+    "diff_path": null,
+    "base_branch": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "success",
+      "command": [
+        "ruff",
+        "check",
+        "--output-format",
+        "json"
+      ],
+      "exit_code": 1,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [
+        {
+          "id": "ruff_0",
+          "title": "`typing.Any` imported but unused",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/fin_rag/agent/nodes.py",
+          "start_line": 3,
+          "end_line": 3,
+          "evidence": "`typing.Any` imported but unused",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve F401.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/fin_rag/agent/nodes.py:3:maintainability:F401"
+        },
+        {
+          "id": "ruff_1",
+          "title": "Module level import not at top of file",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+          "start_line": 12,
+          "end_line": 12,
+          "evidence": "Module level import not at top of file",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E402.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:12:maintainability:E402"
+        },
+        {
+          "id": "ruff_2",
+          "title": "Module level import not at top of file",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+          "start_line": 14,
+          "end_line": 14,
+          "evidence": "Module level import not at top of file",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E402.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:14:maintainability:E402"
+        },
+        {
+          "id": "ruff_3",
+          "title": "Module level import not at top of file",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+          "start_line": 15,
+          "end_line": 15,
+          "evidence": "Module level import not at top of file",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E402.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:15:maintainability:E402"
+        },
+        {
+          "id": "ruff_4",
+          "title": "Module level import not at top of file",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+          "start_line": 16,
+          "end_line": 16,
+          "evidence": "Module level import not at top of file",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E402.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:16:maintainability:E402"
+        },
+        {
+          "id": "ruff_5",
+          "title": "Module level import not at top of file",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+          "start_line": 17,
+          "end_line": 17,
+          "evidence": "Module level import not at top of file",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E402.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:17:maintainability:E402"
+        }
+      ],
+      "error_message": null,
+      "duration_seconds": 0.028847455978393555
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "success",
+      "command": [
+        "bandit",
+        "-f",
+        "json"
+      ],
+      "exit_code": 2,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": null,
+      "duration_seconds": 0.3146779537200928
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "test_1",
+      "title": "Missing unit tests for new functionality in nodes.py",
+      "category": "test",
+      "severity": "medium",
+      "confidence": 0.8,
+      "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/fin_rag/agent/nodes.py",
+      "start_line": 1,
+      "end_line": 1,
+      "evidence": "No unit tests found for the functions defined in nodes.py after recent changes.",
+      "impact": "Lack of unit tests may lead to undetected bugs in the functionality.",
+      "recommendation": "Add unit tests for all public functions in nodes.py to ensure they work as expected.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_nodes_functionality",
+        "test_nodes_edge_cases"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/fin_rag/agent/nodes.py:test"
+    },
+    {
+      "id": "test_2",
+      "title": "Missing integration tests for streamlit_app.py",
+      "category": "test",
+      "severity": "medium",
+      "confidence": 0.8,
+      "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+      "start_line": 1,
+      "end_line": 1,
+      "evidence": "No integration tests found for the components in streamlit_app.py after recent changes.",
+      "impact": "Lack of integration tests may lead to issues in the interaction between components.",
+      "recommendation": "Add integration tests to verify the interaction between different components in streamlit_app.py.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_streamlit_app_integration"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:test"
+    },
+    {
+      "id": "ruff_0",
+      "title": "`typing.Any` imported but unused",
+      "category": "maintainability",
+      "severity": "low",
+      "confidence": 0.6,
+      "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/fin_rag/agent/nodes.py",
+      "start_line": 3,
+      "end_line": 3,
+      "evidence": "`typing.Any` imported but unused",
+      "impact": "Lint/style issue.",
+      "recommendation": "Resolve F401.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "tool",
+      "tool_support": [
+        "ruff"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/fin_rag/agent/nodes.py:3:maintainability:F401"
+    },
+    {
+      "id": "ruff_1",
+      "title": "Module level import not at top of file",
+      "category": "maintainability",
+      "severity": "low",
+      "confidence": 0.6,
+      "file_path": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py",
+      "start_line": 12,
+      "end_line": 12,
+      "evidence": "Module level import not at top of file",
+      "impact": "Lint/style issue.",
+      "recommendation": "Resolve E402.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "tool",
+      "tool_support": [
+        "ruff"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "/home/ravi/Projects/AgenticAI/tobetested/fdip_rag/ui/streamlit_app.py:12:maintainability:E402"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

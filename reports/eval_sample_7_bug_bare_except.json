@@ -1,0 +1,182 @@
+{
+  "run_id": "eval_sample_7_bug_bare_except",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_7_bug_bare_except/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/jobs/runner.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 6,
+          "added_lines": [
+            "def run_job(job):",
+            "    \"\"\"Execute a job, returning its result.\"\"\"",
+            "    try:",
+            "        return job.execute()",
+            "    except:",
+            "        pass"
+          ],
+          "content": "+def run_job(job):\n+    \"\"\"Execute a job, returning its result.\"\"\"\n+    try:\n+        return job.execute()\n+    except:\n+        pass"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "1",
+      "title": "Use of bare except clause",
+      "category": "bug",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/jobs/runner.py",
+      "start_line": 4,
+      "end_line": 6,
+      "evidence": "except: pass",
+      "impact": "Using a bare except clause can hide unexpected errors, making debugging difficult and potentially leading to silent failures.",
+      "recommendation": "Specify the exception type to catch, or at least log the exception to understand what went wrong.",
+      "suggested_patch": "except Exception as e: logging.error(f'Error executing job: {e}')",
+      "tests_to_add": [
+        "test_run_job_with_valid_job",
+        "test_run_job_with_invalid_job"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [
+        "src/jobs/runner.py:1-6"
+      ],
+      "human_required": true,
+      "dedupe_key": "src/jobs/runner.py:4:bug:bare_except"
+    },
+    {
+      "id": "1",
+      "title": "Missing unit tests for run_job function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/jobs/runner.py",
+      "start_line": 1,
+      "end_line": 6,
+      "evidence": "The run_job function is newly added and lacks any associated tests.",
+      "impact": "Without tests, the functionality of run_job cannot be verified, leading to potential undetected bugs.",
+      "recommendation": "Add unit tests to verify the behavior of the run_job function, including normal execution and error handling.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_run_job_success",
+        "test_run_job_failure_with_exception"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "run_job_tests"
+    },
+    {
+      "id": "SEC-001",
+      "title": "Bare except clause suppresses all exceptions",
+      "category": "security",
+      "severity": "medium",
+      "confidence": 0.9,
+      "file_path": "src/jobs/runner.py",
+      "start_line": 4,
+      "end_line": 6,
+      "evidence": "except:\n        pass",
+      "impact": "Critical exceptions (including KeyboardInterrupt, SystemExit, and security-related errors) are silently ignored, which can hide failures, cause undefined behavior, and prevent proper error handling and logging.",
+      "recommendation": "Replace the bare except with specific exception handling (e.g., except Exception as e:), log the exception, and re-raise if appropriate. At minimum, avoid using a bare except.",
+      "suggested_patch": "except Exception as e:\n        logger.error(f\"Job execution failed: {e}\")\n        raise  # or handle appropriately",
+      "tests_to_add": [
+        "Test that specific exceptions are propagated or logged.",
+        "Test that KeyboardInterrupt and SystemExit are not caught."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B001",
+        "Pylint: W0702"
+      ],
+      "retrieved_context_ids": [
+        "src/jobs/runner.py:1-6"
+      ],
+      "human_required": true,
+      "dedupe_key": "bare_except_src_jobs_runner_py"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

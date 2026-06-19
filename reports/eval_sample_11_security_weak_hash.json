@@ -1,0 +1,179 @@
+{
+  "run_id": "eval_sample_11_security_weak_hash",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_11_security_weak_hash/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/auth/passwords.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 5,
+          "added_lines": [
+            "import hashlib",
+            "",
+            "def hash_password(pw):",
+            "    \"\"\"Hash a user password for storage.\"\"\"",
+            "    return hashlib.md5(pw.encode()).hexdigest()"
+          ],
+          "content": "+import hashlib\n+\n+def hash_password(pw):\n+    \"\"\"Hash a user password for storage.\"\"\"\n+    return hashlib.md5(pw.encode()).hexdigest()"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "SECURITY_WEAK_PASSWORD_HASH",
+      "title": "Use of Weak Cryptographic Hash for Password Storage",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "src/auth/passwords.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The function hash_password uses MD5 to hash passwords. MD5 is cryptographically broken and unsuitable for password storage.",
+      "impact": "Passwords hashed with MD5 are vulnerable to fast brute-force and precomputed rainbow table attacks. If the hash database is leaked, attackers can easily recover many passwords.",
+      "recommendation": "Replace MD5 with a strong, slow password hashing algorithm designed for password storage, such as bcrypt, scrypt, or Argon2. Use a well-established library like passlib or bcrypt.",
+      "suggested_patch": "import bcrypt\n\ndef hash_password(pw):\n    \"\"\"Hash a user password for storage.\"\"\"\n    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()",
+      "tests_to_add": [
+        "Add unit tests to verify that the new hash function produces a secure hash and that password verification works correctly."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Static analysis tools like Bandit (rule B303) or Semgrep would flag the use of MD5."
+      ],
+      "retrieved_context_ids": [
+        "src/auth/passwords.py:1-5"
+      ],
+      "human_required": true,
+      "dedupe_key": "weak_hash_md5_passwords_py"
+    },
+    {
+      "id": "1",
+      "title": "Use of Weak Hashing Algorithm",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.9,
+      "file_path": "src/auth/passwords.py",
+      "start_line": 4,
+      "end_line": 5,
+      "evidence": "The function hash_password uses hashlib.md5 to hash passwords.",
+      "impact": "MD5 is considered cryptographically broken and unsuitable for further use. Using it for password hashing can lead to vulnerabilities such as rainbow table attacks.",
+      "recommendation": "Replace MD5 with a stronger hashing algorithm such as bcrypt, Argon2, or PBKDF2 for password hashing.",
+      "suggested_patch": "import bcrypt\n\ndef hash_password(pw):\n    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()",
+      "tests_to_add": [
+        "test_hash_password_strength",
+        "test_hash_password_uniqueness"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/auth/passwords.py:4:security:weak_hash"
+    },
+    {
+      "id": "1",
+      "title": "Missing unit tests for password hashing function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth/passwords.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The function hash_password is newly added and lacks unit tests.",
+      "impact": "Without unit tests, there is no assurance that the password hashing function behaves as expected, which could lead to security vulnerabilities.",
+      "recommendation": "Add unit tests to verify the behavior of the hash_password function, including edge cases and typical usage scenarios.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_hash_password_valid_input",
+        "test_hash_password_empty_string",
+        "test_hash_password_special_characters",
+        "test_hash_password_numeric_string"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "hash_password_tests"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

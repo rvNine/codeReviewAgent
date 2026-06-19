@@ -1,0 +1,50 @@
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables (secrets) — keep only the template
+.env
+.env.*
+!.env.example
+
+# Python cache / build artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+
+# Agent / local tool state
+.claude/
+
+# Generated review database (large, runtime checkpoints)
+review_checkpoints.sqlite
+review_checkpoints.sqlite-shm
+review_checkpoints.sqlite-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Archives
+*.zip
+
+# Data
+data/
+
+# Design docs (currently ignored — remove this line if you want them committed)
+docs/

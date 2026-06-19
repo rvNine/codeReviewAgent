@@ -1,0 +1,137 @@
+{
+  "run_id": "review_325966c4",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_2_security/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/auth.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 10,
+          "end_line": 16,
+          "added_lines": [
+            "import subprocess",
+            "API_KEY = \"\u00abREDACTED\u00bb\"",
+            "def run_check(cmd):",
+            "    return subprocess.run(cmd, shell=True, capture_output=True)"
+          ],
+          "content": "+import subprocess\n+API_KEY = \"\u00abREDACTED\u00bb\"\n+def run_check(cmd):\n+    return subprocess.run(cmd, shell=True, capture_output=True)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": true,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "success",
+      "command": [
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "src/auth.py"
+      ],
+      "exit_code": 1,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [
+        {
+          "id": "ruff_0",
+          "title": "No such file or directory (os error 2)",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/home/ravi/Projects/AgenticAI/codeRevAg/src/auth.py",
+          "start_line": 1,
+          "end_line": 1,
+          "evidence": "No such file or directory (os error 2)",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve E902.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/home/ravi/Projects/AgenticAI/codeRevAg/src/auth.py:1:maintainability:E902"
+        }
+      ],
+      "error_message": null,
+      "duration_seconds": 0.017741680145263672
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "success",
+      "command": [
+        "bandit",
+        "-f",
+        "json",
+        "src/auth.py"
+      ],
+      "exit_code": 0,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": null,
+      "duration_seconds": 0.43427228927612305
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

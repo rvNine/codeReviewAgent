@@ -1,0 +1,9 @@
+diff --git a/src/auth/passwords.py b/src/auth/passwords.py
+--- a/src/auth/passwords.py
++++ b/src/auth/passwords.py
+@@ -0,0 +1,5 @@
++import hashlib
++
++def hash_password(pw):
++    """Hash a user password for storage."""
++    return hashlib.md5(pw.encode()).hexdigest()

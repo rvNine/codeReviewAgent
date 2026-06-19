@@ -1,0 +1,227 @@
+{
+  "run_id": "eval_sample_2_security",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_2_security/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/auth.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 10,
+          "end_line": 16,
+          "added_lines": [
+            "import subprocess",
+            "API_KEY = \"\u00abREDACTED\u00bb\"",
+            "def run_check(cmd):",
+            "    return subprocess.run(cmd, shell=True, capture_output=True)"
+          ],
+          "content": "+import subprocess\n+API_KEY = \"\u00abREDACTED\u00bb\"\n+def run_check(cmd):\n+    return subprocess.run(cmd, shell=True, capture_output=True)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "2",
+      "title": "Hardcoded API Key",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.95,
+      "file_path": "src/auth.py",
+      "start_line": 11,
+      "end_line": 11,
+      "evidence": "API_KEY = \"\u001aREDACTED\u001b\"",
+      "impact": "Hardcoding sensitive information like API keys can lead to security breaches if the code is exposed.",
+      "recommendation": "Store API keys in environment variables or a secure vault instead of hardcoding them in the source code.",
+      "suggested_patch": "API_KEY = os.getenv('API_KEY')",
+      "tests_to_add": [
+        "test_api_key_retrieval"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/auth.py:11:security:hardcoded_api_key"
+    },
+    {
+      "id": "SEC-001",
+      "title": "Shell Injection Vulnerability in Subprocess Call",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 13,
+      "end_line": 14,
+      "evidence": "def run_check(cmd):\n    return subprocess.run(cmd, shell=True, capture_output=True)",
+      "impact": "An attacker could inject arbitrary shell commands by controlling the 'cmd' parameter, leading to remote code execution.",
+      "recommendation": "Avoid using 'shell=True'. If shell features are not required, pass arguments as a list: subprocess.run(cmd.split(), capture_output=True). If shell features are needed, sanitize input or use shlex.quote().",
+      "suggested_patch": "def run_check(cmd):\n    return subprocess.run(shlex.split(cmd), capture_output=True)",
+      "tests_to_add": [
+        "Test with malicious input like '; rm -rf /' to verify no shell injection occurs."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B602"
+      ],
+      "retrieved_context_ids": [
+        "src/auth.py:1-4"
+      ],
+      "human_required": true,
+      "dedupe_key": "shell-injection-auth-run-check"
+    },
+    {
+      "id": "1",
+      "title": "Use of subprocess with shell=True",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 13,
+      "end_line": 13,
+      "evidence": "return subprocess.run(cmd, shell=True, capture_output=True)",
+      "impact": "Using shell=True can lead to shell injection vulnerabilities if the command is constructed from user input.",
+      "recommendation": "Avoid using shell=True. Instead, pass the command as a list of arguments to subprocess.run().",
+      "suggested_patch": "return subprocess.run(cmd, capture_output=True)",
+      "tests_to_add": [
+        "test_run_check_with_valid_command",
+        "test_run_check_with_invalid_command"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/auth.py:13:security:subprocess_shell_injection"
+    },
+    {
+      "id": "test-001",
+      "title": "Missing unit tests for run_check function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/auth.py",
+      "start_line": 10,
+      "end_line": 16,
+      "evidence": "The run_check function is newly added and lacks any associated tests.",
+      "impact": "Without tests, the functionality of run_check cannot be verified, leading to potential undetected bugs.",
+      "recommendation": "Add unit tests for the run_check function to ensure it behaves as expected under various conditions.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test run_check with valid command",
+        "Test run_check with invalid command",
+        "Test run_check with empty command",
+        "Test run_check with command that returns error",
+        "Test run_check with command that produces output"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "run_check_tests"
+    },
+    {
+      "id": "SEC-002",
+      "title": "Hardcoded Secret in Source Code",
+      "category": "security",
+      "severity": "medium",
+      "confidence": 0.8,
+      "file_path": "src/auth.py",
+      "start_line": 11,
+      "end_line": 11,
+      "evidence": "API_KEY = \"\u00abREDACTED\u00bb\"",
+      "impact": "Hardcoded secrets can be exposed in version control, logs, or binary files, leading to unauthorized access.",
+      "recommendation": "Store secrets in environment variables or a secure secret management system. Use os.getenv('API_KEY') to retrieve them.",
+      "suggested_patch": "import os\nAPI_KEY = os.getenv('API_KEY', '')",
+      "tests_to_add": [
+        "Test that the API_KEY is not present in source code or logs."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Bandit: B105"
+      ],
+      "retrieved_context_ids": [
+        "src/auth.py:1-4"
+      ],
+      "human_required": true,
+      "dedupe_key": "hardcoded-secret-auth-api-key"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

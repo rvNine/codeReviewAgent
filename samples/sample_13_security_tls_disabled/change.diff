@@ -1,0 +1,9 @@
+diff --git a/src/net/client.py b/src/net/client.py
+--- a/src/net/client.py
++++ b/src/net/client.py
+@@ -0,0 +1,5 @@
++import requests
++
++def fetch(url):
++    """Fetch a URL and return the response."""
++    return requests.get(url, verify=False)

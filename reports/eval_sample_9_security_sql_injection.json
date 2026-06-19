@@ -1,0 +1,178 @@
+{
+  "run_id": "eval_sample_9_security_sql_injection",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_9_security_sql_injection/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/db/users.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 5,
+          "added_lines": [
+            "def get_user(conn, username):",
+            "    \"\"\"Look up a user by name.\"\"\"",
+            "    cur = conn.cursor()",
+            "    cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)",
+            "    return cur.fetchone()"
+          ],
+          "content": "+def get_user(conn, username):\n+    \"\"\"Look up a user by name.\"\"\"\n+    cur = conn.cursor()\n+    cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)\n+    return cur.fetchone()"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "security_nebius_1",
+      "title": "SQL Injection Vulnerability in get_user Function",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "src/db/users.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)",
+      "impact": "An attacker can inject arbitrary SQL commands through the username parameter, potentially leading to unauthorized data access, data manipulation, or database compromise.",
+      "recommendation": "Use parameterized queries or prepared statements. Replace string formatting with query placeholders: cur.execute(\"SELECT * FROM users WHERE name = ?\", (username,))",
+      "suggested_patch": "def get_user(conn, username):\n    \"\"\"Look up a user by name.\"\"\"\n    cur = conn.cursor()\n    cur.execute(\"SELECT * FROM users WHERE name = ?\", (username,))\n    return cur.fetchone()",
+      "tests_to_add": [
+        "Add unit tests with malicious input (e.g., \"' OR '1'='1\") to verify the fix prevents SQL injection."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Static analysis tools like Bandit, Semgrep, or SonarQube would flag this as a security issue."
+      ],
+      "retrieved_context_ids": [
+        "src/db/users.py:1-5"
+      ],
+      "human_required": true,
+      "dedupe_key": "sql_injection_src_db_users_get_user"
+    },
+    {
+      "id": "1",
+      "title": "SQL Injection Vulnerability",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.9,
+      "file_path": "src/db/users.py",
+      "start_line": 4,
+      "end_line": 4,
+      "evidence": "cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)",
+      "impact": "This code is vulnerable to SQL injection attacks, allowing an attacker to manipulate the SQL query and potentially access or modify sensitive data.",
+      "recommendation": "Use parameterized queries or prepared statements to prevent SQL injection. For example, use `cur.execute(\"SELECT * FROM users WHERE name = ?\", (username,))`.",
+      "suggested_patch": "cur.execute(\"SELECT * FROM users WHERE name = ?\", (username,))",
+      "tests_to_add": [
+        "test_sql_injection_prevention"
+      ],
+      "source_agent": "bug_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "src/db/users.py:4:security:sql_injection"
+    },
+    {
+      "id": "1",
+      "title": "Missing unit tests for get_user function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/db/users.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The function get_user is newly added and has no associated tests.",
+      "impact": "Without tests, the functionality of get_user cannot be verified, leading to potential bugs in production.",
+      "recommendation": "Add unit tests to verify the behavior of the get_user function, including valid and invalid username inputs.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test valid username retrieval",
+        "Test invalid username handling",
+        "Test SQL injection prevention",
+        "Test database connection errors"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "get_user_tests"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

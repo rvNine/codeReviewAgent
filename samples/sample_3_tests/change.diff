@@ -1,0 +1,21 @@
+diff --git a/src/inventory/discount.py b/src/inventory/discount.py
+--- a/src/inventory/discount.py
++++ b/src/inventory/discount.py
+@@ -0,0 +1,18 @@
++def apply_discount(price: float, percent: float) -> float:
++    """Apply a percentage discount to a price.
++
++    Args:
++        price: Original price, must be non-negative.
++        percent: Discount percentage (0-100).
++
++    Returns:
++        Discounted price rounded to 2 decimal places.
++    """
++    if percent < 0 or percent > 100:
++        raise ValueError(f"percent must be between 0 and 100, got {percent}")
++    return round(price * (1 - percent / 100), 2)
++
++def bulk_discount(prices: list[float], percent: float) -> list[float]:
++    """Apply the same discount to a list of prices."""
++    return [apply_discount(p, percent) for p in prices]

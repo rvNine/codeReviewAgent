@@ -1,0 +1,10 @@
+diff --git a/src/utils/strings.py b/src/utils/strings.py
+--- a/src/utils/strings.py
++++ b/src/utils/strings.py
+@@ -5,3 +5,3 @@
+-def truncate(s, n):
+-    """Truncate s to n chars."""
+-    return s[:n] + "..."
++def truncate(s, n):
++    """Truncate s to n chars, adding an ellipsis only if shortened."""
++    return s[:n] + "..." if len(s) > n else s

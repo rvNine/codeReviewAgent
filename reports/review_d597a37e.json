@@ -1,0 +1,144 @@
+{
+  "run_id": "review_d597a37e",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "amples/sample_2_security/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "success",
+      "command": [
+        "ruff",
+        "check",
+        "--output-format",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": null,
+      "duration_seconds": 0.026540040969848633
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "success",
+      "command": [
+        "bandit",
+        "-f",
+        "json"
+      ],
+      "exit_code": 2,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": null,
+      "duration_seconds": 0.2988739013671875
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "test-001",
+      "title": "Missing Unit Tests for New Functionality",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.85,
+      "file_path": "src/new_feature.py",
+      "start_line": 10,
+      "end_line": 20,
+      "evidence": "The new function 'calculate_total' has been added but lacks unit tests.",
+      "impact": "Without unit tests, the reliability of the new functionality cannot be guaranteed, leading to potential bugs in production.",
+      "recommendation": "Add unit tests for 'calculate_total' to cover various input scenarios including edge cases.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_calculate_total_with_valid_inputs",
+        "test_calculate_total_with_empty_list",
+        "test_calculate_total_with_negative_numbers",
+        "test_calculate_total_with_large_numbers"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "test-001"
+    },
+    {
+      "id": "SEC-001",
+      "title": "No security review possible due to missing code context",
+      "category": "security",
+      "severity": "info",
+      "confidence": 0.95,
+      "file_path": "N/A",
+      "start_line": 0,
+      "end_line": 0,
+      "evidence": "The provided input contains empty changed_code_hunks and retrieved_related_context arrays, with no code content available for security analysis.",
+      "impact": "Cannot perform security review without code to analyze. This may indicate an issue with the review process or that the changeset contains no actual code modifications.",
+      "recommendation": "Ensure code changes are properly captured and provided for security review. If this is intentional (e.g., documentation-only changes), note that no security issues can be identified.",
+      "suggested_patch": "N/A",
+      "tests_to_add": [],
+      "source_agent": "security_nebius",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "no_code_context"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [
+    {
+      "where": "scan",
+      "message": "[Errno 2] No such file or directory: 'amples/sample_2_security/change.diff'"
+    }
+  ],
+  "report_paths": {}
+}

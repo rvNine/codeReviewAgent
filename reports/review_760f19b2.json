@@ -1,0 +1,508 @@
+{
+  "run_id": "review_760f19b2",
+  "status": "completed",
+  "input": {
+    "input_type": "repo",
+    "repo_path": "/tmp/demo_repo",
+    "diff_path": null,
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "app/util.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 17,
+          "added_lines": [
+            "import os",
+            "import subprocess",
+            "import hashlib",
+            "",
+            "PASSWORD = \"\u00abREDACTED\u00bb\"   # hardcoded credential",
+            "",
+            "",
+            "def run(cmd):",
+            "    return subprocess.run(cmd, shell=True)   # shell injection risk",
+            "",
+            "def make_token(s):",
+            "    return hashlib.md5(s.encode()).hexdigest()   # weak hash",
+            "",
+            "def evaluate(expr):",
+            "    return eval(expr)   # arbitrary code execution"
+          ],
+          "content": "+import os\n+import subprocess\n+import hashlib\n+\n+PASSWORD = \"\u00abREDACTED\u00bb\"   # hardcoded credential\n+\n def add(a, b):\n     return a + b\n+\n+def run(cmd):\n+    return subprocess.run(cmd, shell=True)   # shell injection risk\n+\n+def make_token(s):\n+    return hashlib.md5(s.encode()).hexdigest()   # weak hash\n+\n+def evaluate(expr):\n+    return eval(expr)   # arbitrary code execution"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "success",
+      "command": [
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "app/util.py"
+      ],
+      "exit_code": 1,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [
+        {
+          "id": "ruff_0",
+          "title": "`os` imported but unused",
+          "category": "maintainability",
+          "severity": "low",
+          "confidence": 0.6,
+          "file_path": "/tmp/demo_repo/app/util.py",
+          "start_line": 1,
+          "end_line": 1,
+          "evidence": "`os` imported but unused",
+          "impact": "Lint/style issue.",
+          "recommendation": "Resolve F401.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "ruff"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "/tmp/demo_repo/app/util.py:1:maintainability:F401"
+        }
+      ],
+      "error_message": null,
+      "duration_seconds": 0.01096343994140625
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "success",
+      "command": [
+        "bandit",
+        "-f",
+        "json",
+        "app/util.py"
+      ],
+      "exit_code": 1,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [
+        {
+          "id": "bandit_0",
+          "title": "Consider possible security implications associated with the subprocess module.",
+          "category": "security",
+          "severity": "low",
+          "confidence": 0.65,
+          "file_path": "./app/util.py",
+          "start_line": 2,
+          "end_line": 2,
+          "evidence": "Consider possible security implications associated with the subprocess module.",
+          "impact": "Potential security issue.",
+          "recommendation": "Address B404.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "bandit"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "./app/util.py:2:security:B404"
+        },
+        {
+          "id": "bandit_1",
+          "title": "Possible hardcoded password: '\u00abREDACTED\u00bb'",
+          "category": "security",
+          "severity": "low",
+          "confidence": 0.65,
+          "file_path": "./app/util.py",
+          "start_line": 5,
+          "end_line": 5,
+          "evidence": "Possible hardcoded password: '\u00abREDACTED\u00bb'",
+          "impact": "Potential security issue.",
+          "recommendation": "Address B105.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "bandit"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "./app/util.py:5:security:B105"
+        },
+        {
+          "id": "bandit_2",
+          "title": "subprocess call with shell=True identified, security issue.",
+          "category": "security",
+          "severity": "high",
+          "confidence": 0.65,
+          "file_path": "./app/util.py",
+          "start_line": 11,
+          "end_line": 11,
+          "evidence": "subprocess call with shell=True identified, security issue.",
+          "impact": "Potential security issue.",
+          "recommendation": "Address B602.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "bandit"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "./app/util.py:11:security:B602"
+        },
+        {
+          "id": "bandit_3",
+          "title": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+          "category": "security",
+          "severity": "high",
+          "confidence": 0.65,
+          "file_path": "./app/util.py",
+          "start_line": 14,
+          "end_line": 14,
+          "evidence": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+          "impact": "Potential security issue.",
+          "recommendation": "Address B324.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "bandit"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "./app/util.py:14:security:B324"
+        },
+        {
+          "id": "bandit_4",
+          "title": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+          "category": "security",
+          "severity": "medium",
+          "confidence": 0.65,
+          "file_path": "./app/util.py",
+          "start_line": 17,
+          "end_line": 17,
+          "evidence": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+          "impact": "Potential security issue.",
+          "recommendation": "Address B307.",
+          "suggested_patch": null,
+          "tests_to_add": [],
+          "source_agent": "tool",
+          "tool_support": [
+            "bandit"
+          ],
+          "retrieved_context_ids": [],
+          "human_required": false,
+          "dedupe_key": "./app/util.py:17:security:B307"
+        }
+      ],
+      "error_message": null,
+      "duration_seconds": 0.2560720443725586
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "security_nebius_3",
+      "title": "Arbitrary code execution via eval()",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.99,
+      "file_path": "app/util.py",
+      "start_line": 17,
+      "end_line": 17,
+      "evidence": "return eval(expr)   # arbitrary code execution",
+      "impact": "If 'expr' is user-controlled, attackers can execute arbitrary Python code, leading to full application compromise, data theft, or system takeover.",
+      "recommendation": "Avoid eval() entirely. Use safe alternatives like ast.literal_eval() for literals, or implement a parser for the specific required expressions.",
+      "suggested_patch": "Replace with: import ast; return ast.literal_eval(expr) if only literals are needed.",
+      "tests_to_add": [],
+      "source_agent": "security_nebius",
+      "tool_support": [],
+      "retrieved_context_ids": [
+        "app/util.py:1-17"
+      ],
+      "human_required": true,
+      "dedupe_key": "app/util.py:17:security:eval_injection"
+    },
+    {
+      "id": "bandit_2",
+      "title": "subprocess call with shell=True identified, security issue.",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.65,
+      "file_path": "app/util.py",
+      "start_line": 11,
+      "end_line": 11,
+      "evidence": "subprocess call with shell=True identified, security issue.",
+      "impact": "Potential security issue.",
+      "recommendation": "Address B602.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "bug_openai",
+      "tool_support": [
+        "bandit"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "app/util.py:11:security:B602"
+    },
+    {
+      "id": "bandit_3",
+      "title": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.65,
+      "file_path": "app/util.py",
+      "start_line": 14,
+      "end_line": 14,
+      "evidence": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "impact": "Potential security issue.",
+      "recommendation": "Address B324.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "bug_openai",
+      "tool_support": [
+        "bandit"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "app/util.py:14:security:B324"
+    },
+    {
+      "id": "security_nebius_1",
+      "title": "Shell injection via subprocess.run with shell=True",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "app/util.py",
+      "start_line": 11,
+      "end_line": 11,
+      "evidence": "return subprocess.run(cmd, shell=True)   # shell injection risk",
+      "impact": "If user-controlled input reaches the 'cmd' parameter, attackers can execute arbitrary shell commands, leading to full system compromise.",
+      "recommendation": "Avoid shell=True. Use subprocess.run(cmd, shell=False) with a list of arguments. If shell features are required, validate and sanitize all inputs.",
+      "suggested_patch": "Change to: subprocess.run(cmd.split(), shell=False) if cmd is simple, or use shlex.split() for proper parsing.",
+      "tests_to_add": [],
+      "source_agent": "security_nebius",
+      "tool_support": [],
+      "retrieved_context_ids": [
+        "app/util.py:1-17"
+      ],
+      "human_required": true,
+      "dedupe_key": "app/util.py:11:security:shell_injection"
+    },
+    {
+      "id": "security_nebius_0",
+      "title": "Hardcoded credential exposed in source code",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "app/util.py",
+      "start_line": 5,
+      "end_line": 5,
+      "evidence": "PASSWORD = \"\u00abREDACTED\u00bb\"   # hardcoded credential",
+      "impact": "Hardcoded credentials allow attackers to extract secrets directly from source code or binaries, bypassing runtime protection mechanisms.",
+      "recommendation": "Remove hardcoded credentials. Use environment variables, secure secret management systems (e.g., AWS Secrets Manager, HashiCorp Vault), or configuration files with proper access controls.",
+      "suggested_patch": "Remove the PASSWORD constant. Instead, load credentials from a secure source.",
+      "tests_to_add": [],
+      "source_agent": "security_nebius",
+      "tool_support": [],
+      "retrieved_context_ids": [
+        "app/util.py:1-17"
+      ],
+      "human_required": true,
+      "dedupe_key": "app/util.py:5:security:hardcoded_credential"
+    },
+    {
+      "id": "test_1",
+      "title": "Missing unit tests for security-sensitive functions",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "app/util.py",
+      "start_line": 1,
+      "end_line": 17,
+      "evidence": "Functions 'run', 'make_token', and 'evaluate' have security implications and lack unit tests.",
+      "impact": "Without tests, security vulnerabilities may go undetected.",
+      "recommendation": "Add unit tests for 'run', 'make_token', and 'evaluate' to cover normal and edge cases, including potential security risks.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "test_run_with_valid_command",
+        "test_run_with_invalid_command",
+        "test_make_token_with_valid_string",
+        "test_make_token_with_empty_string",
+        "test_evaluate_with_valid_expression",
+        "test_evaluate_with_invalid_expression",
+        "test_evaluate_with_arbitrary_code"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "app/util.py:1:test:missing_unit_tests"
+    },
+    {
+      "id": "bandit_4",
+      "title": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+      "category": "security",
+      "severity": "medium",
+      "confidence": 0.65,
+      "file_path": "app/util.py",
+      "start_line": 17,
+      "end_line": 17,
+      "evidence": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+      "impact": "Potential security issue.",
+      "recommendation": "Address B307.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "bug_openai",
+      "tool_support": [
+        "bandit"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "app/util.py:17:security:B307"
+    },
+    {
+      "id": "security_nebius_2",
+      "title": "Use of weak MD5 hash for security purposes",
+      "category": "security",
+      "severity": "medium",
+      "confidence": 0.85,
+      "file_path": "app/util.py",
+      "start_line": 14,
+      "end_line": 14,
+      "evidence": "return hashlib.md5(s.encode()).hexdigest()   # weak hash",
+      "impact": "MD5 is cryptographically broken and vulnerable to collision attacks. It should not be used for security-sensitive operations like password hashing or token generation.",
+      "recommendation": "Use a strong cryptographic hash function like SHA-256 or SHA-3, or better yet, a dedicated password hashing algorithm like bcrypt, scrypt, or Argon2.",
+      "suggested_patch": "Replace with: hashlib.sha256(s.encode()).hexdigest() if a simple hash is needed, but for passwords use bcrypt.hashpw().",
+      "tests_to_add": [],
+      "source_agent": "security_nebius",
+      "tool_support": [],
+      "retrieved_context_ids": [
+        "app/util.py:1-17"
+      ],
+      "human_required": true,
+      "dedupe_key": "app/util.py:14:security:weak_hash"
+    },
+    {
+      "id": "bandit_0",
+      "title": "Consider possible security implications associated with the subprocess module.",
+      "category": "security",
+      "severity": "low",
+      "confidence": 0.65,
+      "file_path": "app/util.py",
+      "start_line": 2,
+      "end_line": 2,
+      "evidence": "Consider possible security implications associated with the subprocess module.",
+      "impact": "Potential security issue.",
+      "recommendation": "Address B404.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "bug_openai",
+      "tool_support": [
+        "bandit"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "app/util.py:2:security:B404"
+    },
+    {
+      "id": "bandit_1",
+      "title": "Possible hardcoded password: '\u0010REDACTED\u0010'",
+      "category": "security",
+      "severity": "low",
+      "confidence": 0.65,
+      "file_path": "app/util.py",
+      "start_line": 5,
+      "end_line": 5,
+      "evidence": "Possible hardcoded password: '\u0010REDACTED\u0010'",
+      "impact": "Potential security issue.",
+      "recommendation": "Address B105.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "bug_openai",
+      "tool_support": [
+        "bandit"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "app/util.py:5:security:B105"
+    },
+    {
+      "id": "ruff_0",
+      "title": "`os` imported but unused",
+      "category": "maintainability",
+      "severity": "low",
+      "confidence": 0.6,
+      "file_path": "app/util.py",
+      "start_line": 1,
+      "end_line": 1,
+      "evidence": "`os` imported but unused",
+      "impact": "Lint/style issue.",
+      "recommendation": "Resolve F401.",
+      "suggested_patch": null,
+      "tests_to_add": [],
+      "source_agent": "bug_openai",
+      "tool_support": [
+        "ruff"
+      ],
+      "retrieved_context_ids": [],
+      "human_required": false,
+      "dedupe_key": "app/util.py:1:maintainability:F401"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

@@ -1,0 +1,101 @@
+{
+  "run_id": "so1",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "samples/sample_2_security/change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "security-only"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "security_nebius"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/auth.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 10,
+          "end_line": 16,
+          "added_lines": [
+            "import subprocess",
+            "API_KEY = \"sk-abcd1234efgh5678ijkl\"",
+            "def run_check(cmd):",
+            "    return subprocess.run(cmd, shell=True, capture_output=True)"
+          ],
+          "content": "+import subprocess\n+API_KEY = \"sk-abcd1234efgh5678ijkl\"\n+def run_check(cmd):\n+    return subprocess.run(cmd, shell=True, capture_output=True)"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": true,
+    "retrieved": 0
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "ruff not installed",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "bandit not installed",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "semgrep not installed",
+      "duration_seconds": null
+    }
+  },
+  "findings": [],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}

@@ -1,0 +1,11 @@
+diff --git a/src/stats/metrics.py b/src/stats/metrics.py
+--- a/src/stats/metrics.py
++++ b/src/stats/metrics.py
+@@ -0,0 +1,7 @@
++def average(values):
++    """Return the mean of values."""
++    return sum(values) / len(values)
++
++def percentage(part, whole):
++    """Return part as a percentage of whole."""
++    return part / whole * 100

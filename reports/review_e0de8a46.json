@@ -1,0 +1,156 @@
+{
+  "run_id": "review_e0de8a46",
+  "status": "completed",
+  "input": {
+    "input_type": "diff",
+    "repo_path": null,
+    "diff_path": "/tmp/upload_change.diff",
+    "base_branch": null,
+    "head_branch": null,
+    "mode": "deep"
+  },
+  "review_plan": {
+    "review_mode": "deep",
+    "agents_to_run": [
+      "bug_openai",
+      "security_nebius",
+      "test_openai"
+    ],
+    "tools_to_run": [
+      "ruff",
+      "bandit",
+      "semgrep"
+    ],
+    "risky_commands": [],
+    "requires_human_approval": true,
+    "approval_reason": "",
+    "context_strategy": {}
+  },
+  "files_reviewed": [
+    {
+      "file_path": "src/db/users.py",
+      "language": "python",
+      "is_test": false,
+      "hunks": [
+        {
+          "start_line": 1,
+          "end_line": 5,
+          "added_lines": [
+            "def get_user(conn, username):",
+            "    \"\"\"Look up a user by name.\"\"\"",
+            "    cur = conn.cursor()",
+            "    cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)",
+            "    return cur.fetchone()"
+          ],
+          "content": "+def get_user(conn, username):\n+    \"\"\"Look up a user by name.\"\"\"\n+    cur = conn.cursor()\n+    cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)\n+    return cur.fetchone()"
+        }
+      ]
+    }
+  ],
+  "retrieval_summary": {
+    "degraded": false,
+    "retrieved": 1
+  },
+  "tool_results": {
+    "ruff": {
+      "tool_name": "ruff",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "bandit": {
+      "tool_name": "bandit",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    },
+    "semgrep": {
+      "tool_name": "semgrep",
+      "status": "skipped",
+      "command": null,
+      "exit_code": null,
+      "stdout": null,
+      "stderr": null,
+      "parsed_findings": [],
+      "error_message": "no changed files on disk (diff-only review)",
+      "duration_seconds": null
+    }
+  },
+  "findings": [
+    {
+      "id": "security_nebius_1",
+      "title": "SQL Injection Vulnerability in User Lookup",
+      "category": "security",
+      "severity": "high",
+      "confidence": 0.95,
+      "file_path": "src/db/users.py",
+      "start_line": 4,
+      "end_line": 4,
+      "evidence": "cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % username)",
+      "impact": "An attacker could inject arbitrary SQL commands through the username parameter, potentially leading to data theft, data modification, or unauthorized access.",
+      "recommendation": "Use parameterized queries (placeholders) instead of string formatting. For example: cur.execute(\"SELECT * FROM users WHERE name = ?\", (username,))",
+      "suggested_patch": "Replace the vulnerable line with: cur.execute(\"SELECT * FROM users WHERE name = ?\", (username,))",
+      "tests_to_add": [
+        "Add unit tests that attempt SQL injection payloads (e.g., \"' OR '1'='1\") and verify they are treated as literal values, not executed as SQL."
+      ],
+      "source_agent": "security_nebius",
+      "tool_support": [
+        "Static analysis tools like Bandit (rule B608) would flag this pattern."
+      ],
+      "retrieved_context_ids": [
+        "src/db/users.py:1-5"
+      ],
+      "human_required": true,
+      "dedupe_key": "sql_injection_src_db_users_py_line_4"
+    },
+    {
+      "id": "1",
+      "title": "Missing Unit Tests for get_user Function",
+      "category": "test",
+      "severity": "high",
+      "confidence": 0.9,
+      "file_path": "src/db/users.py",
+      "start_line": 1,
+      "end_line": 5,
+      "evidence": "The function get_user is newly added and has no associated tests.",
+      "impact": "Without tests, there is a risk of undetected bugs in the get_user function, which could lead to incorrect user data retrieval.",
+      "recommendation": "Add unit tests to verify the functionality of the get_user function, including valid and invalid username scenarios.",
+      "suggested_patch": null,
+      "tests_to_add": [
+        "Test valid username retrieval",
+        "Test invalid username handling",
+        "Test database connection errors",
+        "Test SQL injection prevention"
+      ],
+      "source_agent": "test_openai",
+      "tool_support": [],
+      "retrieved_context_ids": [],
+      "human_required": true,
+      "dedupe_key": "get_user_tests"
+    }
+  ],
+  "human_decisions": [
+    {
+      "gate": "plan_approval",
+      "decision": "approve",
+      "note": ""
+    },
+    {
+      "gate": "final_write",
+      "decision": "write",
+      "note": ""
+    }
+  ],
+  "errors": [],
+  "report_paths": {}
+}
